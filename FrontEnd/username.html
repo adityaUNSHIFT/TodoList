@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Name Input Page</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        input[type="text"] {
+            padding: 0.7rem 1rem;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            width: 200px;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.6rem 1.2rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            background-color: #4dabf7;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #339af0;
+        }
+
+        #greeting {
+            margin-top: 1.2rem;
+            font-size: 1.1rem;
+            color: #2f3e46;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Enter your username</h2>
+        <input type="text" id="nameInput" placeholder="Enter your name" autocomplete="off">
+        <br>
+        <button onclick="submitName()">Submit</button>
+        <div id="greeting"></div>
+    </div>
+
+    <script>
+        async function submitName() {
+            const name = document.getElementById('nameInput').value.trim();
+            if (!name) return alert("Please enter a name");
+
+            const res = await fetch("/newNameCheck", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name })
+            });
+
+            const isNew = await res.json();
+
+            if (isNew) {
+                const message=await fetch("/addName", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name })
+                });
+                console.log(await message.json())
+                // localStorage.setItem("Username", name)
+            }
+            // else {
+            //     const name = localStorage.getItem("username")
+            //     console.log("LOCAL STORAGE REMEMBERS THE NAME")
+            // }
+            // Redirect to user-specific to-do list
+            window.location.href = `/showList/${encodeURIComponent(name)}`;
+        }
+
+    </script>
+</body>
+
+</html>
